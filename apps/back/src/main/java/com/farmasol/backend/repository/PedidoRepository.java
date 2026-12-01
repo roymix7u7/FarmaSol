@@ -18,6 +18,8 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     @EntityGraph(attributePaths = {"detalles", "detalles.producto", "cliente", "direccion", "atendidoPor"})
     Optional<Pedido> findWithDetallesById(Long id);
 
+    // Trae los productos de una vez: el detalle muestra la foto de cada línea.
+    @EntityGraph(attributePaths = {"detalles", "detalles.producto"})
     Optional<Pedido> findByIdAndCliente_Id(Long id, Long idCliente);
 
     List<Pedido> findByEstadoOrderByFechaPedidoDesc(EstadoPedido estado);

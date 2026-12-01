@@ -1,6 +1,7 @@
 package com.farmasol.backend.dto.pedido;
 
 import com.farmasol.backend.model.enums.EstadoPedido;
+import com.farmasol.backend.model.enums.TipoEntrega;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,6 +21,8 @@ public class PedidoResumenResponse {
     private String codigoPedido;
     private String nombreCliente;
     private EstadoPedido estado;
+    /** Recojo en botica o envío a domicilio: cambia cómo se llama el estado EN_CAMINO. */
+    private TipoEntrega tipoEntrega;
     private Boolean requiereReceta;
     private BigDecimal total;
     private Integer cantidadItems;

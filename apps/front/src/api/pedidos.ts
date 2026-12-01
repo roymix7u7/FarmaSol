@@ -7,11 +7,14 @@ export type EstadoPedido =
   | 'ENTREGADO'
   | 'CANCELADO';
 
+export type TipoEntrega = 'DELIVERY' | 'RECOJO_TIENDA';
+
 export interface PedidoResumen {
   id: number;
   codigoPedido: string;
   nombreCliente: string;
   estado: EstadoPedido;
+  tipoEntrega?: TipoEntrega;
   requiereReceta: boolean;
   total: number;
   cantidadItems: number;
@@ -46,7 +49,7 @@ export interface PedidoCompleto {
   idCliente: number;
   nombreCliente: string;
   estado: EstadoPedido;
-  tipoEntrega: 'DELIVERY' | 'RECOJO_TIENDA';
+  tipoEntrega: TipoEntrega;
   requiereReceta: boolean;
   subtotal: number;
   descuentoTotal: number;
@@ -110,3 +113,26 @@ export const SIGUIENTES_ESTADOS: Record<EstadoPedido, EstadoPedido[]> = {
   ENTREGADO: [],
   CANCELADO: [],
 };
+
+/**
+ * Nombre del estado tal como lo lee la gente. EN_CAMINO es el mismo paso para
+ * los dos tipos de entrega, pero significa cosas distintas: en un envío el
+ * pedido salió a reparto, y en un recojo ya está listo en la botica. Sin el
+ * tipo (p. ej. un total que suma ambos) se muestran los dos nombres.
+ */
+export function nombreEstado(estado: EstadoPedido, tipoEntrega?: TipoEntrega | null): string {
+  switch (estado) {
+    case 'PENDIENTE':
+      return 'Pendiente';
+    case 'CONFIRMADO':
+      return 'Confirmado';
+    case 'EN_CAMINO':
+      if (tipoEntrega === 'DELIVERY') return 'En camino';
+      if (tipoEntrega === 'RECOJO_TIENDA') return 'Listo para recoger';
+      return 'Listo / En camino';
+    case 'ENTREGADO':
+      return 'Entregado';
+    case 'CANCELADO':
+      return 'Cancelado';
+  }
+}

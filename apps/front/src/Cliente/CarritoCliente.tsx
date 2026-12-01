@@ -304,7 +304,7 @@ const tieneProductosConReceta = carrito?.items.some((prod: any) => {
                 })),
                 carrito.total,
               )}
-              entrega="Recojo en botica"
+              entrega="Envío o recojo"
               nota="Precios con IGV incluido. Recibirás tu comprobante electrónico."
             />
 

@@ -23,7 +23,7 @@ const COLOR_ESTADO: Record<EstadoPedido, string> = {
 const NOMBRE_ESTADO: Record<EstadoPedido, string> = {
   PENDIENTE: 'Pendiente',
   CONFIRMADO: 'Confirmado',
-  EN_CAMINO: 'En camino',
+  EN_CAMINO: 'Listo / En camino', // suma recojos listos y envíos en reparto
   ENTREGADO: 'Entregado',
   CANCELADO: 'Cancelado',
 };

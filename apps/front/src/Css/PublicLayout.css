@@ -310,29 +310,15 @@
   }
 }
 
-/* Arreglo del menú de usuario (Perfil de HOME) en móvil */
+/* Menú de usuario en celular: ahí el botón queda a la izquierda (debajo del
+   logo), así que el desplegable se abre hacia la derecha. Con right: 0 se salía
+   de la pantalla por la izquierda y no se veían sus opciones. */
 @media (max-width: 820px) {
   .pub-usermenu-dropdown {
-    position: fixed !important; /* Fija el menú a la ventana, no al botón */
-    top: 80px !important;       /* Lo coloca justo debajo de la barra de búsqueda */
-    right: 10px !important;     /* Pegado al borde derecho */
-    left: auto !important;      /* Anula cualquier alineación a la izquierda */
-    width: 230px !important;
-    z-index: 9999 !important;
-  }
-}
-
-.pub-usermenu {
-  position: relative !important;
-}
-
-/* Forzar alineación a la derecha del menú desplegable en móvil */
-@media (max-width: 820px) {
-  .pub-usermenu-dropdown {
-    position: absolute !important;
-    top: calc(100% + 10px) !important;
-    right: 0 !important;
-    left: auto !important;
-    min-width: 200px !important;
+    left: 0;
+    right: auto;
+    min-width: 200px;
+    max-width: calc(100vw - 32px);
+    z-index: 50;
   }
 }
