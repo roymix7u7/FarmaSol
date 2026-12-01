@@ -444,6 +444,7 @@ public class PedidoServiceImpl implements PedidoService {
                     .idPedidoDetalle(d.getId())
                     .idProducto(d.getProducto() != null ? d.getProducto().getId() : null)
                     .nombreProducto(d.getNombreProducto())
+                    .imagenUrl(d.getProducto() != null ? d.getProducto().getImagenUrl() : null)
                     .precioUnitario(d.getPrecioUnitario())
                     .descuentoUnitario(d.getDescuentoUnitario())
                     .cantidad(d.getCantidad())

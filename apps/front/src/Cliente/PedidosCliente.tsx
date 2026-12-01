@@ -20,6 +20,8 @@ export interface PedidoDetalle {
   id?: number;
   idProducto?: number;
   nombreProducto: string;
+  /** Solo en el detalle (/pedidos/mios/{id}). */
+  imagenUrl?: string | null;
   cantidad: number;
   precioUnitario?: number;
   /** Cuánto se descontó por unidad con la promoción vigente al comprar. */
@@ -411,9 +413,18 @@ export function PedidosCliente() {
                   {pedidoSeleccionado.detalles?.map((d, i) => (
                     <div key={i} style={{ border: '1px solid #e5e7eb', borderRadius: 12, padding: 14, background: '#ffffff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        <div style={{ width: 44, height: 44, background: d.requiereReceta ? '#fef3c7' : '#e6f4ea', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: d.requiereReceta ? '#92400e' : '#059669', fontSize: d.requiereReceta ? 11 : 18 }}>
-                          {d.requiereReceta ? 'Rx' : '💊'}
-                        </div>
+                        {d.imagenUrl ? (
+                          <div style={{ position: 'relative', width: 64, height: 64, flexShrink: 0, borderRadius: 10, border: '1px solid #e5e7eb', background: '#fff', overflow: 'hidden' }}>
+                            <img src={d.imagenUrl} alt={d.nombreProducto} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                            {d.requiereReceta && (
+                              <span style={{ position: 'absolute', top: 3, left: 3, background: '#fef3c7', color: '#92400e', padding: '0 5px', borderRadius: 5, fontSize: 10, fontWeight: 800 }}>Rx</span>
+                            )}
+                          </div>
+                        ) : (
+                          <div style={{ width: 64, height: 64, flexShrink: 0, background: d.requiereReceta ? '#fef3c7' : '#e6f4ea', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: d.requiereReceta ? '#92400e' : '#059669', fontSize: d.requiereReceta ? 12 : 22 }}>
+                            {d.requiereReceta ? 'Rx' : '💊'}
+                          </div>
+                        )}
                         <div>
                           <strong style={{ display: 'block', color: '#111827', fontSize: 14, marginBottom: 2 }}>{d.nombreProducto}</strong>
                           <span style={{ fontSize: 12, color: '#6b7280', display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>

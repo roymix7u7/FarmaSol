@@ -17,6 +17,8 @@ public class PedidoDetalleResponse {
     private Long idPedidoDetalle;
     private Long idProducto;
     private String nombreProducto;
+    /** Foto actual del producto, para mostrarla en el detalle del pedido (null si no tiene). */
+    private String imagenUrl;
     private BigDecimal precioUnitario;
     private BigDecimal descuentoUnitario;
     private Integer cantidad;
