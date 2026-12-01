@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { pedidosApi } from '../api/pedidos';
+import { clientesApi, type ClientePerfil } from '../api/clientes';
 import { api, mensajeDeError } from '../api/client';
 import { desglosar, PrecioUnitario, ResumenPrecios, type LineaPrecio } from '../shared/ResumenPrecios';
 import '../Css/global.css';
@@ -63,6 +64,14 @@ export function PedidosCliente() {
   const [error, setError] = useState('');
   const [pedidoSeleccionado, setPedidoSeleccionado] = useState<PedidoCompleto | null>(null);
   const [abriendoId, setAbriendoId] = useState<number | null>(null);
+
+  // Datos del cliente para la tarjeta lateral (antes estaban escritos a mano).
+  const [perfil, setPerfil] = useState<ClientePerfil | null>(null);
+  useEffect(() => {
+    clientesApi.miPerfil().then(setPerfil).catch(() => setPerfil(null));
+  }, []);
+  const nombreCompleto = perfil ? `${perfil.nombres ?? ''} ${perfil.apellidos ?? ''}`.trim() : '';
+  const iniciales = (nombreCompleto.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('') || 'C').toUpperCase();
 
   // Estados para el flujo de cancelación de pedido con motivo
   const [modalCancelarAbierto, setModalCancelarAbierto] = useState(false);
@@ -197,10 +206,10 @@ export function PedidosCliente() {
       {/* Panel Lateral de Usuario */}
       <div style={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 20, padding: 28, height: 'fit-content', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)', textAlign: 'center' }}>
         <div style={{ width: 84, height: 84, background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)', color: '#fff', borderRadius: '50%', margin: '0 auto 16px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32, fontWeight: 'bold', boxShadow: '0 10px 15px -3px rgba(5, 150, 105, 0.2)' }}>
-          FC
+          {iniciales}
         </div>
-        <h3 style={{ fontSize: 18, fontWeight: 700, color: '#111827', marginBottom: 4 }}>Frank Cucurella</h3>
-        <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 24, wordBreak: 'break-all' }}>frankcucurella01@gmail.com</p>
+        <h3 style={{ fontSize: 18, fontWeight: 700, color: '#111827', marginBottom: 4 }}>{nombreCompleto}</h3>
+        <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 24, wordBreak: 'break-all' }}>{perfil?.correo ?? ''}</p>
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <button 
