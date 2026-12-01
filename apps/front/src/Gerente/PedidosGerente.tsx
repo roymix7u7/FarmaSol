@@ -3,22 +3,32 @@ import { mensajeDeError } from '../api/client';
 import {
   pedidosAdminApi,
   SIGUIENTES_ESTADOS,
+  nombreEstado,
   type EstadoPedido,
   type PedidoCompleto,
   type PedidoResumen,
+  type TipoEntrega,
 } from '../api/pedidos';
 import '../Css/Dashboard.css';
 
-const ESTADOS: { valor: EstadoPedido; texto: string; clase: string }[] = [
-  { valor: 'PENDIENTE', texto: 'Pendiente', clase: 'badge-yellow' },
-  { valor: 'CONFIRMADO', texto: 'Confirmado', clase: 'badge-blue' },
-  { valor: 'EN_CAMINO', texto: 'En camino', clase: 'badge-yellow' },
-  { valor: 'ENTREGADO', texto: 'Entregado', clase: 'badge-green' },
-  { valor: 'CANCELADO', texto: 'Cancelado', clase: 'badge-red' },
+const ESTADOS: { valor: EstadoPedido; clase: string }[] = [
+  { valor: 'PENDIENTE', clase: 'badge-yellow' },
+  { valor: 'CONFIRMADO', clase: 'badge-blue' },
+  { valor: 'EN_CAMINO', clase: 'badge-yellow' },
+  { valor: 'ENTREGADO', clase: 'badge-green' },
+  { valor: 'CANCELADO', clase: 'badge-red' },
 ];
 
-function infoEstado(estado: EstadoPedido) {
-  return ESTADOS.find((e) => e.valor === estado) ?? ESTADOS[0];
+/** Color y nombre del estado. EN_CAMINO se llama distinto en un recojo y en un envío. */
+function infoEstado(estado: EstadoPedido, tipoEntrega?: TipoEntrega | null) {
+  const { clase } = ESTADOS.find((e) => e.valor === estado) ?? ESTADOS[0];
+  return { clase, texto: nombreEstado(estado, tipoEntrega) };
+}
+
+function textoEntrega(tipoEntrega?: TipoEntrega | null) {
+  if (tipoEntrega === 'DELIVERY') return '🚚 Envío';
+  if (tipoEntrega === 'RECOJO_TIENDA') return '🏪 Recojo';
+  return '—';
 }
 
 function soles(m: number) {
@@ -134,7 +144,7 @@ export function PedidosGerente() {
           <option value="">Todos</option>
           {ESTADOS.map((e) => (
             <option key={e.valor} value={e.valor}>
-              {e.texto}
+              {nombreEstado(e.valor)}
             </option>
           ))}
         </select>
@@ -161,6 +171,7 @@ export function PedidosGerente() {
                   <th>Orden</th>
                   <th>Cliente</th>
                   <th>Fecha</th>
+                  <th>Entrega</th>
                   <th>Items</th>
                   <th>Total</th>
                   <th>Estado</th>
@@ -169,7 +180,7 @@ export function PedidosGerente() {
               </thead>
               <tbody>
                 {visibles.map((p) => {
-                  const est = infoEstado(p.estado);
+                  const est = infoEstado(p.estado, p.tipoEntrega);
                   return (
                     <tr key={p.id}>
                       <td>
@@ -185,6 +196,7 @@ export function PedidosGerente() {
                       </td>
                       <td>{p.nombreCliente}</td>
                       <td>{fecha(p.fechaPedido)}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{textoEntrega(p.tipoEntrega)}</td>
                       <td>{p.cantidadItems}</td>
                       <td>{soles(p.total)}</td>
                       <td>
@@ -230,8 +242,8 @@ export function PedidosGerente() {
                 </div>
 
                 <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span className={`badge ${infoEstado(detalle.estado).clase}`}>
-                    {infoEstado(detalle.estado).texto}
+                  <span className={`badge ${infoEstado(detalle.estado, detalle.tipoEntrega).clase}`}>
+                    {infoEstado(detalle.estado, detalle.tipoEntrega).texto}
                   </span>
                   <span style={{ fontSize: 13, color: 'var(--texto-suave)' }}>
                     {detalle.tipoEntrega === 'DELIVERY' ? 'Envío a domicilio' : 'Retiro en botica'}
@@ -259,7 +271,7 @@ export function PedidosGerente() {
                             }
                           }}
                         >
-                          {cambiando ? 'Guardando…' : infoEstado(siguiente).texto}
+                          {cambiando ? 'Guardando…' : infoEstado(siguiente, detalle.tipoEntrega).texto}
                         </button>
                       ))}
                     </div>

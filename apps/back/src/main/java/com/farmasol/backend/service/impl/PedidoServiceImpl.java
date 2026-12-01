@@ -428,6 +428,7 @@ public class PedidoServiceImpl implements PedidoService {
                 .codigoPedido(p.getCodigoPedido())
                 .nombreCliente(p.getCliente().getNombres() + " " + p.getCliente().getApellidos())
                 .estado(p.getEstado())
+                .tipoEntrega(p.getTipoEntrega())
                 .requiereReceta(p.getRequiereReceta())
                 .total(p.getTotal())
                 .cantidadItems(items)

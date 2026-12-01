@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { carritoApi, type Carrito } from '../api/carrito';
 import { api, mensajeDeError } from '../api/client';
+import { borrarEntrega, leerEntrega } from '../api/direcciones';
 import '../Css/Checkout.css';
 import {
   desglosar,
@@ -54,6 +55,11 @@ export function PagoCliente() {
   // ESTADO SOLO PARA EL OJITO DEL CVV
   const [mostrarCvv, setMostrarCvv] = useState(false);
 
+  // Lo elegido en "Entrega" (recojo o envío). Se lee una vez al abrir la página.
+  const [entrega] = useState(leerEntrega);
+  const esEnvio = entrega?.tipoEntrega === 'DELIVERY';
+  const textoEntrega = esEnvio ? 'Envío a domicilio' : 'Recojo en botica';
+
   useEffect(() => {
     carritoApi.ver().then(setCarrito).catch(() => setCarrito(null)).finally(() => setCargando(false));
   }, []);
@@ -85,9 +91,8 @@ export function PagoCliente() {
       setError('Tu carrito está vacío');
       return;
     }
-    const recojo = JSON.parse(localStorage.getItem('datosRecojo') || 'null');
-    if (!recojo) {
-      setError('Faltan los datos de recojo. Vuelve a la página de Entrega.');
+    if (!entrega) {
+      setError('Falta elegir cómo recibirás tu pedido. Vuelve a la página de Entrega.');
       return;
     }
 
@@ -134,11 +139,17 @@ export function PagoCliente() {
     try {
       await new Promise((r) => setTimeout(r, 900));
 
+      const datosEntrega =
+        entrega.tipoEntrega === 'DELIVERY'
+          ? { tipoEntrega: 'DELIVERY', idDireccion: entrega.idDireccion }
+          : {
+              tipoEntrega: 'RECOJO_TIENDA',
+              idSede: entrega.idSede,
+              recojoNombre: entrega.recojoNombre,
+              recojoDni: entrega.recojoDni,
+            };
       const response = await api.post('/pedidos/checkout', {
-        tipoEntrega: 'RECOJO_TIENDA',
-        idSede: recojo.idSede,
-        recojoNombre: recojo.recojoNombre,
-        recojoDni: recojo.recojoDni,
+        ...datosEntrega,
         metodoPago: metodoPago,
         subMetodoYape: metodoPago === 'YAPE' ? opcionYape : null,
         yapeCelular: metodoPago === 'YAPE' && opcionYape === 'CODIGO' ? yapeCelular : null,
@@ -151,7 +162,7 @@ export function PagoCliente() {
         ? pedidos.map((p: any) => p.codigoPedido).join(', ')
         : 'PEDIDO-OK';
 
-      localStorage.removeItem('datosRecojo');
+      borrarEntrega();
       if (carrito) setPagado(desgloseDe(carrito));
       setCodigo(codigos);
     } catch (err) {
@@ -176,11 +187,13 @@ export function PagoCliente() {
         </p>
         {pagado && (
           <div className="confirmacion-pago">
-            <ResumenPrecios desglose={pagado} entrega="Recojo en botica" etiquetaTotal="Total pagado" pagado />
+            <ResumenPrecios desglose={pagado} entrega={textoEntrega} etiquetaTotal="Total pagado" pagado />
           </div>
         )}
         <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 24 }}>
-          Acércate a la sede elegida con tu DNI para recogerlo.
+          {esEnvio
+            ? `Lo enviaremos a ${entrega?.resumen ?? 'tu dirección'}. Te llamaremos para coordinar la entrega.`
+            : `Recógelo en ${entrega?.resumen ?? 'la sede elegida'} con tu DNI.`}
         </p>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
           <Link
@@ -280,6 +293,22 @@ export function PagoCliente() {
 
         <div className="cart-main-grid">
           <section className="cart-products-section">
+            {entrega ? (
+              <div className="entrega-elegida">
+                <i className={`fa-solid ${esEnvio ? 'fa-truck-fast' : 'fa-store'}`}></i>
+                <div>
+                  <strong>{textoEntrega}</strong>
+                  {entrega.resumen}
+                </div>
+                <Link to="/cliente/entrega">Cambiar</Link>
+              </div>
+            ) : (
+              <div className="form-error">
+                <i className="fa-solid fa-circle-exclamation"></i> Falta elegir cómo recibirás tu pedido.{' '}
+                <Link to="/cliente/entrega">Elegir entrega</Link>
+              </div>
+            )}
+
             <h2 className="section-title">Selecciona tu método de pago</h2>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '25px' }}>
@@ -497,7 +526,7 @@ export function PagoCliente() {
 
             <ResumenPrecios
               desglose={desgloseDe(carrito)}
-              entrega="Recojo en botica"
+              entrega={textoEntrega}
               nota="Precios con IGV incluido."
             />
 

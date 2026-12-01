@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { pedidosApi } from '../api/pedidos';
+import { pedidosApi, nombreEstado, type EstadoPedido, type TipoEntrega } from '../api/pedidos';
 import { clientesApi, type ClientePerfil } from '../api/clientes';
 import { api, mensajeDeError } from '../api/client';
 import { desglosar, PrecioUnitario, ResumenPrecios, type LineaPrecio } from '../shared/ResumenPrecios';
@@ -35,8 +35,8 @@ const PRODUCTOS_EN_VISTA_PREVIA = 3;
 export interface PedidoCompleto {
   id: number;
   codigoPedido: string;
-  estado: string;
-  tipoEntrega?: string;
+  estado: EstadoPedido;
+  tipoEntrega?: TipoEntrega;
   requiereReceta?: boolean;
   subtotal?: number;
   descuentoTotal?: number;
@@ -274,7 +274,7 @@ export function PedidosCliente() {
                       </div>
                     </div>
                     <span style={{ background: colorBadgeBg, color: colorBadgeText, padding: '6px 14px', borderRadius: 20, fontSize: 12, fontWeight: 700 }}>
-                      {p.estado}
+                      {nombreEstado(p.estado, p.tipoEntrega)}
                     </span>
                   </div>
 
@@ -347,6 +347,7 @@ export function PedidosCliente() {
         const pasoValidado = estado === 'CONFIRMADO' || estado === 'EN_CAMINO' || estado === 'ENTREGADO';
         const pasoEmpacado = estado === 'EN_CAMINO' || estado === 'ENTREGADO';
         const pasoEntregado = estado === 'ENTREGADO';
+        const esEnvio = pedidoSeleccionado.tipoEntrega === 'DELIVERY';
 
         return (
           <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0, 0, 0, 0.5)', backdropFilter: 'blur(3px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}>
@@ -358,7 +359,7 @@ export function PedidosCliente() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 4 }}>
                     <h2 style={{ fontSize: 20, fontWeight: 800, color: '#111827', margin: 0 }}>Detalle del Pedido #{pedidoSeleccionado.codigoPedido}</h2>
                     <span style={{ background: pedidoSeleccionado.estado === 'CANCELADO' ? '#fee2e2' : '#d1fae5', color: pedidoSeleccionado.estado === 'CANCELADO' ? '#991b1b' : '#065f46', padding: '3px 10px', borderRadius: 12, fontSize: 11, fontWeight: 700 }}>
-                      {pedidoSeleccionado.estado}
+                      {nombreEstado(pedidoSeleccionado.estado, pedidoSeleccionado.tipoEntrega)}
                     </span>
                   </div>
                   <span style={{ fontSize: 12, color: '#6b7280' }}>Comprado el {new Date(pedidoSeleccionado.fechaPedido).toLocaleString()}</span>
@@ -385,11 +386,22 @@ export function PedidosCliente() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, fontWeight: 600, flexWrap: 'wrap', gap: 8 }}>
                     <span style={{ color: pasoPagado ? '#059669' : '#9ca3af' }}>{pasoPagado ? '✅' : '⏳'} Pagado</span> ─── 
                     <span style={{ color: pasoValidado ? '#059669' : '#9ca3af' }}>{pasoValidado ? '✅' : '⏳'} Validado</span> ─── 
-                    <span style={{ color: pasoEmpacado ? '#059669' : '#9ca3af' }}>{pasoEmpacado ? '✅' : '⏳'} Empacado</span> ─── 
+                    <span style={{ color: pasoEmpacado ? '#059669' : '#9ca3af' }}>{pasoEmpacado ? '✅' : '⏳'} {esEnvio ? 'En camino' : 'Listo para recoger'}</span> ─── 
                     <span style={{ color: pasoEntregado ? '#059669' : '#9ca3af' }}>{pasoEntregado ? '✅' : '⏳'} Entregado</span>
                   </div>
                 </div>
               )}
+
+              {/* Dónde se entrega */}
+              <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 12, padding: '12px 16px', marginBottom: 20 }}>
+                <span style={{ fontSize: 22, lineHeight: 1 }} aria-hidden>{esEnvio ? '🚚' : '🏪'}</span>
+                <div style={{ fontSize: 13, color: '#065f46', lineHeight: 1.5 }}>
+                  <strong style={{ display: 'block', fontSize: 14 }}>{esEnvio ? 'Envío a domicilio' : 'Recojo en botica'}</strong>
+                  {esEnvio
+                    ? <>{pedidoSeleccionado.envioDireccion ?? '—'}{pedidoSeleccionado.envioDistrito ? `, ${pedidoSeleccionado.envioDistrito}` : ''}{pedidoSeleccionado.envioReferencia ? <span style={{ display: 'block', color: '#047857' }}>Ref.: {pedidoSeleccionado.envioReferencia}</span> : null}</>
+                    : <>{pedidoSeleccionado.recojoSede ?? '—'}<span style={{ display: 'block', color: '#047857' }}>Lleva tu DNI para recogerlo.</span></>}
+                </div>
+              </div>
 
               {/* Productos */}
               <div style={{ marginBottom: 16 }}>
