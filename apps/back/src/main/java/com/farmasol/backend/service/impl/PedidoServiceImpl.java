@@ -260,6 +260,14 @@ public class PedidoServiceImpl implements PedidoService {
         Pedido pedido = pedidoRepository.findWithDetallesById(idPedido)
                 .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado con ID: " + idPedido));
 
+        // El comprobante trae nombre, DNI y compras del cliente: el personal puede
+        // ver cualquiera, pero un cliente solo los suyos. Se responde 404 (y no 403)
+        // para no revelar qué pedidos existen.
+        if (!com.farmasol.backend.security.SecurityUtils.esPersonal()
+                && !pedido.getCliente().getId().equals(com.farmasol.backend.security.SecurityUtils.getUidActual())) {
+            throw new ResourceNotFoundException("Pedido no encontrado con ID: " + idPedido);
+        }
+
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         Document document = new Document(PageSize.A4, 36, 36, 36, 36);
 

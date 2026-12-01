@@ -78,20 +78,17 @@ public class PedidoController {
 
     @GetMapping("/{id}/comprobante")
     public ResponseEntity<byte[]> descargarComprobante(@PathVariable Long id) {
-        try {
-            byte[] pdfBytes = pedidoService.generarComprobantePdf(id);
+        // Sin try/catch: si el pedido no existe o es de otro cliente, el manejador
+        // global responde 404 (antes todo terminaba en un 500 genérico).
+        byte[] pdfBytes = pedidoService.generarComprobantePdf(id);
 
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_PDF);
-            headers.setContentDispositionFormData("attachment", "Comprobante-" + id + ".pdf");
-            headers.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("attachment", "Comprobante-" + id + ".pdf");
+        headers.setCacheControl("must-revalidate, post-check=0, pre-check=0");
 
-            return ResponseEntity.ok()
-                    .headers(headers)
-                    .body(pdfBytes);
-                
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(pdfBytes);
     }
 }
